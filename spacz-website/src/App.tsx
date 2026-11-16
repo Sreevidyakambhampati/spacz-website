@@ -25,7 +25,7 @@ export default function App() {
       <Loader onDone={onLoaded} />
       <Navbar />
       <main id="main">
-        <Hero ready={ready} />
+        <Hero onOpenSpace={setOpenSpace} ready={ready} />
         <Problem />
         <SpaceMatters />
         <Experience />
