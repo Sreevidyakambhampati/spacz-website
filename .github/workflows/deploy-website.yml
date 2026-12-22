@@ -111,7 +111,14 @@ jobs:
       - name: Smoke test
         working-directory: .
         run: |
-          curl -fsS --retry 3 --retry-delay 2 "http://${{ secrets.VPS_HOST }}/" | grep -q "<title>SPACZ"
+          # Plain HTTP must redirect to HTTPS (certbot --redirect). The bare IP no longer
+          # serves the site, so it is not checked.
+          location="$(curl -sS --retry 3 --retry-delay 2 -o /dev/null -w '%{redirect_url}' http://spacz.in/)"
+          if [ "$location" != "https://spacz.in/" ]; then
+            echo "::error::http://spacz.in/ should redirect to https://spacz.in/ but redirects to '$location'"
+            exit 1
+          fi
+          echo "OK: http://spacz.in/ -> https://spacz.in/"
           # HTTPS must serve SPACZ with a valid certificate for the domain. Without an nginx
           # 443 block for spacz.in, nginx falls back to another site on this VPS (it did once:
           # Strike Admin). curl verifies the cert by default, so a wrong cert fails here too.
