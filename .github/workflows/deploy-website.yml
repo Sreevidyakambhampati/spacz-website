@@ -112,4 +112,14 @@ jobs:
         working-directory: .
         run: |
           curl -fsS --retry 3 --retry-delay 2 "http://${{ secrets.VPS_HOST }}/" | grep -q "<title>SPACZ"
+          # HTTPS must serve SPACZ with a valid certificate for the domain. Without an nginx
+          # 443 block for spacz.in, nginx falls back to another site on this VPS (it did once:
+          # Strike Admin). curl verifies the cert by default, so a wrong cert fails here too.
+          for url in https://spacz.in/ https://www.spacz.in/; do
+            if ! curl -fsS --retry 3 --retry-delay 2 "$url" | grep -q "<title>SPACZ"; then
+              echo "::error::$url is not serving the SPACZ site over valid HTTPS"
+              exit 1
+            fi
+            echo "OK: $url"
+          done
           echo "Site is up with release $RELEASE"
